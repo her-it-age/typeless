@@ -1,0 +1,8 @@
+// PersonalTypeless Build Configuration
+// Change DEVELOPMENT_TEAM to your Apple Developer Team ID (find it in Xcode > Settings > Accounts)
+// Change BUNDLE_ID_PREFIX and APP_GROUP_ID to a unique identifier for your personal Apple ID
+
+DEVELOPMENT_TEAM =
+BUNDLE_ID_PREFIX = com.herjustgo.typeless
+APP_GROUP_ID = group.$(BUNDLE_ID_PREFIX)
+CODE_SIGN_STYLE = Automatic

@@ -1,0 +1,10 @@
+# Xcode
+*.xcodeproj/
+*.xcworkspace/
+xcuserdata/
+DerivedData/
+build/
+.DS_Store
+
+# Local secrets / overrides
+Config.local.xcconfig
