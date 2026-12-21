@@ -195,24 +195,19 @@ public struct GeminiModelPreset: Identifiable, Hashable {
 
     public static let presets: [GeminiModelPreset] = [
         GeminiModelPreset(
-            id: "gemini-2.5-flash",
-            title: "Gemini 2.5 Flash (추천)",
-            subtitle: "음성 이해·한영 혼용·문장 다듬기 균형 최적"
+            id: "gemini-3.5-flash-lite",
+            title: "Gemini 3.5 Flash-Lite (추천)",
+            subtitle: "최신 초저지연 멀티모달 오디오 모델"
         ),
         GeminiModelPreset(
-            id: "gemini-2.5-flash-lite",
-            title: "Gemini 2.5 Flash-Lite",
-            subtitle: "가장 빠르고 저렴한 초저지연 모델"
-        ),
-        GeminiModelPreset(
-            id: "gemini-2.0-flash",
-            title: "Gemini 2.0 Flash",
-            subtitle: "안정적인 멀티모달 Flash 모델"
+            id: "gemini-3.7-flash",
+            title: "Gemini 3.7 Flash",
+            subtitle: "고품질 멀티모달 문장 다듬기·AI 명령"
         ),
         GeminiModelPreset(
             id: "custom",
-            title: "직접 입력 (최신 모델명)",
-            subtitle: "예: gemini-3.7-flash 등 원하는 모델 ID 입력"
+            title: "직접 입력 (원하는 모델명)",
+            subtitle: "예: gemini-3.5-flash-lite 등 원하는 모델 ID 입력"
         )
     ]
 }
@@ -226,7 +221,7 @@ public struct AppSettings: Codable, Equatable {
     public var appendSpaceAfterInsert: Bool
 
     public init(
-        selectedModelPreset: String = "gemini-2.5-flash",
+        selectedModelPreset: String = "gemini-3.5-flash-lite",
         customModelID: String = "",
         languageHint: String = "한국어 (영어 전문용어 혼용 가능)",
         autoSleepMinutes: Int = 15,
@@ -244,7 +239,7 @@ public struct AppSettings: Codable, Equatable {
     public var effectiveModelID: String {
         if selectedModelPreset == "custom" {
             let trimmed = customModelID.trimmingCharacters(in: .whitespacesAndNewlines)
-            return trimmed.isEmpty ? "gemini-2.5-flash" : trimmed
+            return trimmed.isEmpty ? "gemini-3.5-flash-lite" : trimmed
         }
         return selectedModelPreset
     }

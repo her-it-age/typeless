@@ -1,6 +1,6 @@
 import { MODEL_PRESETS, store } from "./store.js";
 import { VoiceRecorder } from "./recorder.js";
-import { processVoiceWithGemini, testGeminiConnection } from "./gemini.js";
+import { fetchAvailableModels, processVoiceWithGemini, testGeminiConnection } from "./gemini.js";
 
 // DOM references
 const statusDot = document.getElementById("statusDot");
@@ -47,6 +47,7 @@ const saveKeyBtn = document.getElementById("saveKeyBtn");
 const testKeyBtn = document.getElementById("testKeyBtn");
 const keyTestStatus = document.getElementById("keyTestStatus");
 const modelSelect = document.getElementById("modelSelect");
+const refreshModelsBtn = document.getElementById("refreshModelsBtn");
 const customModelWrap = document.getElementById("customModelWrap");
 const customModelInput = document.getElementById("customModelInput");
 const languageHintInput = document.getElementById("languageHintInput");
@@ -439,24 +440,45 @@ function renderHistory() {
   }
 }
 
+function renderModelOptions(extraModels = []) {
+  const settings = store.getSettings();
+  const seen = new Set();
+  modelSelect.innerHTML = "";
+
+  const appendOption = (id, label) => {
+    if (seen.has(id)) return;
+    seen.add(id);
+    const opt = document.createElement("option");
+    opt.value = id;
+    opt.textContent = label;
+    modelSelect.appendChild(opt);
+  };
+
+  for (const preset of MODEL_PRESETS) {
+    if (preset.id === "custom") continue;
+    appendOption(preset.id, `${preset.title} — ${preset.subtitle}`);
+  }
+  for (const m of extraModels) {
+    appendOption(m.id, `${m.displayName} (${m.id})`);
+  }
+  if (settings.modelPreset !== "custom" && !seen.has(settings.modelPreset)) {
+    appendOption(settings.modelPreset, settings.modelPreset);
+  }
+  appendOption("custom", "직접 입력 (원하는 모델 ID)");
+
+  modelSelect.value = settings.modelPreset;
+  customModelWrap.classList.toggle("hidden", settings.modelPreset !== "custom");
+}
+
 // Settings Initialization
 function initSettingsUI() {
   apiKeyInput.value = store.getApiKey();
-
-  modelSelect.innerHTML = "";
-  for (const preset of MODEL_PRESETS) {
-    const opt = document.createElement("option");
-    opt.value = preset.id;
-    opt.textContent = `${preset.title} — ${preset.subtitle}`;
-    modelSelect.appendChild(opt);
-  }
+  renderModelOptions();
 
   const settings = store.getSettings();
-  modelSelect.value = settings.modelPreset;
   customModelInput.value = settings.customModelId;
   languageHintInput.value = settings.languageHint;
   autoCopyToggle.checked = settings.autoCopy;
-  customModelWrap.classList.toggle("hidden", settings.modelPreset !== "custom");
 }
 
 function persistSettingsFromInputs() {
@@ -661,6 +683,28 @@ modelSelect.addEventListener("change", persistSettingsFromInputs);
 customModelInput.addEventListener("input", persistSettingsFromInputs);
 languageHintInput.addEventListener("input", persistSettingsFromInputs);
 autoCopyToggle.addEventListener("change", persistSettingsFromInputs);
+
+refreshModelsBtn.addEventListener("click", async () => {
+  const key = apiKeyInput.value.trim() || store.getApiKey();
+  if (!key) {
+    showToast("먼저 Gemini API 키를 입력해 주세요");
+    return;
+  }
+  store.setApiKey(key);
+  refreshModelsBtn.disabled = true;
+  refreshModelsBtn.textContent = "불러오는 중...";
+  try {
+    const models = await fetchAvailableModels({ apiKey: key });
+    renderModelOptions(models);
+    showToast(`사용 가능한 모델 ${models.length}개를 불러왔습니다`);
+  } catch (err) {
+    keyTestStatus.className = "inline-status err";
+    keyTestStatus.textContent = err.message;
+  } finally {
+    refreshModelsBtn.disabled = false;
+    refreshModelsBtn.textContent = "사용 가능한 모델 불러오기";
+  }
+});
 
 // Register Service Worker
 if ("serviceWorker" in navigator) {

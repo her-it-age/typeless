@@ -77,7 +77,7 @@ async function callGenerateContent({ apiKey, modelId, body }) {
     throw new Error("Gemini API 키가 설정되지 않았습니다. 오른쪽 위 ⚙️ 설정에서 API 키를 입력해 주세요.");
   }
 
-  const cleanModel = (modelId || "gemini-2.5-flash")
+  const cleanModel = (modelId || "gemini-3.5-flash-lite")
     .trim()
     .replace(/^models\//, "");
 
@@ -172,4 +172,30 @@ export async function testGeminiConnection({ apiKey, modelId }) {
     }
   });
   return raw.trim() || "OK";
+}
+
+export async function fetchAvailableModels({ apiKey }) {
+  const cleanKey = (apiKey || "").trim();
+  if (!cleanKey) {
+    throw new Error("먼저 Gemini API 키를 입력해 주세요.");
+  }
+
+  const url = `https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(cleanKey)}`;
+  const response = await fetch(url);
+  const data = await response.json().catch(() => null);
+
+  if (!response.ok) {
+    const message = data?.error?.message || `HTTP ${response.status}`;
+    throw new Error(`모델 목록 조회 실패 (${response.status}): ${message}`);
+  }
+
+  const models = (data?.models || [])
+    .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+    .map((m) => ({
+      id: String(m.name || "").replace(/^models\//, ""),
+      displayName: m.displayName || String(m.name || "").replace(/^models\//, "")
+    }))
+    .filter((m) => m.id.includes("gemini"));
+
+  return models;
 }

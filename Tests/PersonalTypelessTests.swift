@@ -72,6 +72,6 @@ final class PersonalTypelessTests: XCTestCase {
         XCTAssertEqual(settings.effectiveModelID, "gemini-3.7-flash")
 
         settings.customModelID = "   "
-        XCTAssertEqual(settings.effectiveModelID, "gemini-2.5-flash")
+        XCTAssertEqual(settings.effectiveModelID, "gemini-3.5-flash-lite")
     }
 }

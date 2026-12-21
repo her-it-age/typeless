@@ -20,7 +20,7 @@
         <div class="brand-dot" id="statusDot"></div>
         <h1>Typeless</h1>
       </div>
-      <div class="header-badge" id="modelBadge">gemini-2.5-flash</div>
+      <div class="header-badge" id="modelBadge">gemini-3.5-flash-lite</div>
     </header>
 
     <main class="app-main">
@@ -194,6 +194,9 @@
           <h2>AI 모델 &amp; 동작</h2>
           <label class="field-label" for="modelSelect">Gemini 모델</label>
           <select id="modelSelect" class="input"></select>
+          <button class="action-btn secondary" id="refreshModelsBtn" type="button">
+            사용 가능한 모델 불러오기
+          </button>
 
           <div id="customModelWrap" class="hidden">
             <label class="field-label" for="customModelInput">커스텀 모델 ID</label>

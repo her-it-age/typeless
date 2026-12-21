@@ -8,33 +8,34 @@ const KEYS = {
 
 export const MODEL_PRESETS = [
   {
-    id: "gemini-2.5-flash",
-    title: "Gemini 2.5 Flash (추천)",
-    subtitle: "음성 이해·한영 혼용·문장 다듬기 균형 최적"
+    id: "gemini-3.5-flash-lite",
+    title: "Gemini 3.5 Flash-Lite (추천)",
+    subtitle: "최신 초저지연 멀티모달 오디오 모델"
   },
   {
-    id: "gemini-2.5-flash-lite",
-    title: "Gemini 2.5 Flash-Lite",
-    subtitle: "가장 빠르고 저렴한 초저지연 모델"
-  },
-  {
-    id: "gemini-2.0-flash",
-    title: "Gemini 2.0 Flash",
-    subtitle: "안정적인 멀티모달 Flash 모델"
+    id: "gemini-3.7-flash",
+    title: "Gemini 3.7 Flash",
+    subtitle: "고품질 멀티모달 문장 다듬기·AI 명령"
   },
   {
     id: "custom",
-    title: "직접 입력 (최신 모델명)",
-    subtitle: "예: gemini-3.7-flash 등 원하는 모델 ID 입력"
+    title: "직접 입력 (원하는 모델명)",
+    subtitle: "아래 '사용 가능한 모델 불러오기' 또는 직접 입력"
   }
 ];
 
 export const DEFAULT_SETTINGS = {
-  modelPreset: "gemini-2.5-flash",
+  modelPreset: "gemini-3.5-flash-lite",
   customModelId: "",
   languageHint: "한국어 (영어 전문용어 혼용 자연스럽게 지원)",
   autoCopy: true
 };
+
+const DEPRECATED_MODELS = new Set([
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemini-2.0-flash"
+]);
 
 function readJSON(key, fallback) {
   try {
@@ -69,7 +70,12 @@ export const store = {
   },
 
   getSettings() {
-    return { ...DEFAULT_SETTINGS, ...readJSON(KEYS.settings, {}) };
+    const merged = { ...DEFAULT_SETTINGS, ...readJSON(KEYS.settings, {}) };
+    if (DEPRECATED_MODELS.has(merged.modelPreset)) {
+      merged.modelPreset = DEFAULT_SETTINGS.modelPreset;
+      this.saveSettings(merged);
+    }
+    return merged;
   },
 
   saveSettings(settings) {
@@ -79,9 +85,9 @@ export const store = {
   getEffectiveModelId(settings = this.getSettings()) {
     if (settings.modelPreset === "custom") {
       const custom = (settings.customModelId || "").trim();
-      return custom || "gemini-2.5-flash";
+      return custom || DEFAULT_SETTINGS.modelPreset;
     }
-    return settings.modelPreset || "gemini-2.5-flash";
+    return settings.modelPreset || DEFAULT_SETTINGS.modelPreset;
   },
 
   getMode() {
